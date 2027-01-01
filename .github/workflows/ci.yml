@@ -27,6 +27,15 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
           coverage: none
+      # Drupal 10 (PHP 8.2 only) needs doctrine/lexer 2, but the fixed
+      # egulias/email-validator (4.0.6+) needs 3, so Composer refuses to install
+      # it. Ignore only these advisories, only here: the tests send no email.
+      # Remove once Drupal 10 allows email-validator 4.0.6.
+      - name: Allow Drupal 10's email-validator (test dependency)
+        if: matrix.php == '8.2'
+        run: >-
+          composer config --json policy.advisories.ignore-id
+          '["PKSA-q5t3-8g8c-p7t9", "PKSA-vkg8-98zx-4wms", "PKSA-drj8-zmg7-q2hs"]'
       - name: Install dependencies
         run: composer update --no-interaction --no-progress ${{ matrix.psalm == 'oldest' && '--with vimeo/psalm:~6.16.0' || '' }}
       - name: Taint fixtures and built-in sink parity
