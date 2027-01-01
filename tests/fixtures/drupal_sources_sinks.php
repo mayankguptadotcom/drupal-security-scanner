@@ -6,6 +6,7 @@
  * must not reach unescaped. Every line is a real vulnerability.
  */
 
+use Drupal\Core\Cache\CacheableResponse;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Render\Markup;
@@ -15,6 +16,7 @@ use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Response;
 
 // Request input, read every common way, printed raw.
 function src_get(Request $r) { print $r->get('x'); } // expect: TaintedHtml
@@ -36,3 +38,7 @@ function sink_markup_key(Request $r, RendererInterface $renderer) { $b = ['#mark
 function sink_translation_string(Request $r) { return new TranslatableMarkup($r->query->get('s')); } // expect: TaintedHtml
 function sink_redirect(Request $r) { return new RedirectResponse($r->query->get('u')); } // expect: TaintedHeader
 function sink_where(Request $r, Connection $db) { return $db->select('node', 'n')->where('title = ' . $r->query->get('t'))->execute(); } // expect: TaintedSql
+// A Response body is sent as text/html unless a header says otherwise.
+function sink_response(Request $r) { return new Response('Icon ' . $r->query->get('i') . ' not found', 404); } // expect: TaintedHtml
+function sink_response_set_content(Request $r) { $response = new Response(); $response->setContent($r->query->get('i')); return $response; } // expect: TaintedHtml
+function sink_response_subclass(Request $r) { return new CacheableResponse($r->query->get('i')); } // expect: TaintedHtml

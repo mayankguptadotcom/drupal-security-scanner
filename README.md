@@ -70,6 +70,9 @@ drush security:scan my_module
 - **Hardened `unserialize()` is still reported.** Psalm cannot make a sink
   depend on another argument, so `unserialize($x, ['allowed_classes' => FALSE])`
   is flagged; drop it at the report layer (the Security Scan module does).
+- **A non-HTML `Response` is reported.** For the same reason,
+  `new Response($x, 200, ['Content-Type' => 'text/plain'])` is flagged as XSS,
+  and so is hand-built JSON. `JsonResponse` is not.
 - **`$build['#title'] = $x` is reported** even though `#title` is escaped:
   Psalm only lets a plugin clear taint on array literals (`['#title' => $x]`).
 - **Psalm reports one path per sink.** When two flows reach the same sink and

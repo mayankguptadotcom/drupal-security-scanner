@@ -14,6 +14,7 @@ use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 // Messages are printed with {{ message }}, which Twig autoescapes.
 function safe_message(Request $r, MessengerInterface $m) { $m->addMessage($r->query->get('n')); } // expect: none
@@ -35,3 +36,9 @@ function safe_url_from_uri(Request $r) { return Url::fromUri($r->query->get('u')
 function safe_link(Request $r) { return Link::fromTextAndUrl('x', Url::fromUri($r->query->get('u'))); } // expect: none
 // JsonResponse encodes with JSON_HEX_TAG / JSON_HEX_QUOT / JSON_HEX_AMP.
 function safe_json(Request $r) { return new JsonResponse(['q' => $r->query->get('q')]); } // expect: none
+// An escaped response body.
+function safe_response_escaped(Request $r) { return new Response(htmlspecialchars($r->query->get('q'))); } // expect: none
+// Browsers do not render text/plain or JSON as HTML, but Psalm cannot make the $content sink
+// depend on the $headers argument.
+function safe_response_plain_text(Request $r) { return new Response($r->query->get('q'), 200, ['Content-Type' => 'text/plain']); } // known-false-positive: TaintedHtml
+function safe_response_json(Request $r) { return new Response(json_encode($r->query->get('q')), 200, ['Content-Type' => 'application/json']); } // known-false-positive: TaintedHtml

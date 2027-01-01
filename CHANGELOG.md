@@ -4,6 +4,24 @@ All notable changes to `drupal-security/scanner` are recorded here. The format
 is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2027-01-01
+
+Coverage: markup passed to a `Response` constructor is now checked.
+
+### Fixed
+
+- **`new Response($content)` is an HTML sink.** Only `Response::setContent()`
+  was, so input passed to the constructor, the usual way a controller returns
+  markup, was missed (e.g. SA-CONTRIB-2026-010, `ui_icons`). This covers
+  subclasses that inherit the constructor, such as `CacheableResponse`. Each
+  call is tracked separately, so one finding does not hide another.
+
+### Known limits
+
+- A `Response` with a non-HTML `Content-Type` (`text/plain`,
+  `application/json`) is reported too: Psalm cannot make a sink depend on
+  another argument.
+
 ## [1.1.0] - 2026-11-19
 
 Coverage: Drupal's own metadata now feeds the analysis.
@@ -85,6 +103,7 @@ entirely and reported several safe Drupal APIs as vulnerabilities.
 
 Initial release.
 
+[1.2.0]: https://github.com/mayankguptadotcom/drupal-security-scanner/compare/1.1.0...1.2.0
 [1.1.0]: https://github.com/mayankguptadotcom/drupal-security-scanner/compare/1.0.1...1.1.0
 [1.0.1]: https://github.com/mayankguptadotcom/drupal-security-scanner/compare/1.0.0...1.0.1
 [1.0.0]: https://github.com/mayankguptadotcom/drupal-security-scanner/releases/tag/1.0.0

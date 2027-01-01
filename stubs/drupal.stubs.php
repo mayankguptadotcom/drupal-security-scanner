@@ -1007,6 +1007,16 @@ namespace Symfony\Component\HttpFoundation {
     class Response {
         /**
          * @psalm-taint-sink html $content
+         * The body is sent as text/html unless a Content-Type header says
+         * otherwise.
+         * @psalm-taint-specialize
+         * Track each call on its own: otherwise the shortest path to any
+         * Response in the module hides every longer one.
+         */
+        public function __construct(?string $content = '', int $status = 200, array $headers = []) {}
+
+        /**
+         * @psalm-taint-sink html $content
          */
         public function setContent(?string $content): self {}
 
